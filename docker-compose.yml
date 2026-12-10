@@ -4,9 +4,10 @@ services:
       context: .
       tags:
         - ghcr.io/arnoldthebat/rtorrent:latest
-        - ghcr.io/arnoldthebat/rtorrent:0.4
+        - ghcr.io/arnoldthebat/rtorrent:0.5
     image: ghcr.io/arnoldthebat/rtorrent:latest
     container_name: rtorrent
+    hostname: rtorrent
     environment:
       - PUID=1000
       - PGID=1000

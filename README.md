@@ -114,11 +114,19 @@ Or use Compose:
 docker compose build
 ```
 
-To publish the tags configured in `docker-compose.yml`, authenticate to Docker Hub and run:
+To publish the tags configured in `docker-compose.yml` (`latest` and `0.5`) to GitHub Container Registry, authenticate with a GitHub token that has `write:packages` permission:
 
 ```bash
-docker login
+docker login ghcr.io -u <github-username>
+docker compose build
 docker compose push
+```
+
+To run:
+
+```bash
+docker compose pull
+docker compose up -d --force-recreate
 ```
 
 ## Notes

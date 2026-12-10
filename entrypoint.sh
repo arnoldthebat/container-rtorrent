@@ -18,6 +18,32 @@ if [ -f "$PID_FILE" ]; then
     rm -f "$PID_FILE"
 fi
 
+if [ -f "$LOCK_FILE" ]; then
+    LOCK_OWNER=$(cat "$LOCK_FILE")
+    LOCK_HOST=${LOCK_OWNER%%:*}
+    LOCK_PID=${LOCK_OWNER##*:+}
+
+    case "$LOCK_PID" in
+        ''|*[!0-9]*)
+            echo "[init] Invalid rTorrent session lock: $LOCK_FILE" >&2
+            exit 1
+            ;;
+    esac
+
+    if [ "$LOCK_HOST" != "$(hostname)" ]; then
+        echo "[init] rTorrent session lock belongs to host $LOCK_HOST; refusing to remove it" >&2
+        exit 1
+    fi
+
+    if [ -r "/proc/$LOCK_PID/comm" ] && grep -q '^rtorrent' "/proc/$LOCK_PID/comm"; then
+        echo "[init] rTorrent process $LOCK_PID already owns the session lock" >&2
+        exit 1
+    fi
+
+    echo "[init] Removing stale rTorrent lock from previous run..."
+    rm -f "$LOCK_FILE"
+fi
+
 if [ ! -r "$RTORRENT_RC" ]; then
     echo "[init] rTorrent configuration is missing or unreadable: $RTORRENT_RC" >&2
     exit 1
